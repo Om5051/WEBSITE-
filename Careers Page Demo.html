@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Careers Page Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: intro, then role list beside a sticky application form (stacked on phones), then contact */
+:root{--bg:#f6f8f7;--card:#ffffff;--fg:#14231f;--muted:#566862;--line:#d6dfdb;--accent:#0b6b57;--on:#ffffff;--soft:#e3f0eb;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1715;--card:#17221f;--fg:#e7efec;--muted:#9db0a9;--line:#2b3a36;--accent:#5fd0b2;--on:#06251d;--soft:#1d332d;--err:#ffb4ab;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1715;--card:#17221f;--fg:#e7efec;--muted:#9db0a9;--line:#2b3a36;--accent:#5fd0b2;--on:#06251d;--soft:#1d332d;--err:#ffb4ab;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+h1,h2,h3,.brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3rem)} h2{font-size:1.4rem} h3{font-size:1.1rem}
+p{margin:0}
+.muted{color:var(--muted)}
+nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{font-size:1.15rem}
+.tag{background:var(--soft);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}
+header{padding:40px 0 32px;display:grid;gap:12px;max-width:620px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:780px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:12px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.job,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.job{display:grid;gap:8px}
+.job.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+ul{margin:8px 0 0;padding-left:18px}
+.job button{justify-self:start}
+form{display:grid;gap:14px}
+label{display:grid;gap:5px;font-weight:600;font-size:13px;min-width:0}
+input,select,textarea{font:inherit;font-weight:400;width:100%;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+[aria-invalid="true"]{border-color:var(--err)}
+.err{color:var(--err);font-weight:500}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.check input{width:auto;margin-top:4px}
+section.more{margin-top:32px;display:grid;gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+</style>
+<div class="wrap">
+<nav><span class="brand">Your Company</span><span class="tag">Demo · sample roles · nothing is sent</span></nav>
+<header>
+  <h1>Come build with us</h1>
+  <p class="muted">See our open roles and apply in a few minutes. Pick a role and the form fills it in for you.</p>
+</header>
+<div class="cols">
+  <div class="stack">
+    <h2>Open roles</h2>
+    <div class="row" id="filters" role="group" aria-label="Filter by team"></div>
+    <div class="stack" id="jobs"></div>
+  </div>
+  <div class="panel stack" id="apply">
+    <h2>Apply</h2>
+    <form id="form" novalidate>
+      <label>Role<select id="role" required><option value="">Choose a role</option></select></label>
+      <label>Full name<input id="name" autocomplete="name" required></label>
+      <label>Email<input id="email" type="email" autocomplete="email" required></label>
+      <label>Phone<input id="phone" type="tel" autocomplete="tel" required></label>
+      <label>Portfolio or LinkedIn (optional)<input id="link" type="url" placeholder="https://"></label>
+      <label>Resume (PDF or Word, up to 5 MB)<input id="resume" type="file" accept=".pdf,.doc,.docx" required></label>
+      <label>Why this role? (optional)<textarea id="note" rows="3"></textarea></label>
+      <label class="check"><input id="consent" type="checkbox" required><span>I agree to my details being used for this application.</span></label>
+      <p class="err" id="error" role="alert" hidden></p>
+      <button class="primary" type="submit">Submit application</button>
+    </form>
+    <div class="stack" id="done" hidden>
+      <h3 tabindex="-1" id="doneTitle">Demo application recorded</h3>
+      <p id="doneText"></p>
+      <button type="button" id="again">Apply for another role</button>
+    </div>
+  </div>
+</div>
+<section class="more panel">
+  <h2>Questions about applying?</h2>
+  <p>Email the hiring team at <strong>careers@example.com</strong>. We aim to reply within 5 working days.</p>
+  <p class="muted">Accepted resume formats are PDF, DOC and DOCX. You can apply for more than one role.</p>
+</section>
+<section class="more">
+  <h2>Hiring team view (demo only)</h2>
+  <p class="muted">This shows what the team would receive. It would not appear on the public page. Entries clear when you reload.</p>
+  <div class="scroll panel"><table><thead><tr><th>Ref</th><th>Role</th><th>Name</th><th>Email</th><th>Phone</th><th>Resume</th></tr></thead><tbody id="inbox"><tr id="empty"><td colspan="6">No applications yet. Submit the form to see one here.</td></tr></tbody></table></div>
+</section>
+</div>
+<script>
+const JOBS=[
+ {t:"Frontend Developer",team:"Engineering",meta:"Bengaluru · Full-time · 2–4 years",d:"Build and maintain our website and web app screens.",r:["HTML, CSS and JavaScript","Experience with React or a similar framework","Care for mobile layouts"]},
+ {t:"UI/UX Designer",team:"Design",meta:"Remote (India) · Full-time · 2+ years",d:"Turn user needs into clear, usable screens.",r:["Figma","A portfolio of shipped work","Comfort running user interviews"]},
+ {t:"Digital Marketing Executive",team:"Marketing",meta:"Hybrid · Full-time · 1–3 years",d:"Plan campaigns and report on what works.",r:["SEO and paid ads basics","Strong written English","Analytics tools"]},
+ {t:"Software Engineering Intern",team:"Engineering",meta:"Bengaluru · 6 months · Students and graduates",d:"Ship small features with a mentor.",r:["One programming language you know well","A project you can talk through"]}];
+const $=id=>document.getElementById(id);
+let team="All",count=0;
+function render(){
+  $("jobs").innerHTML=JOBS.map((j,i)=>team!="All"&&j.team!=team?"":`<article class="job${$("role").value==j.t?" sel":""}"><h3>${j.t}</h3><p class="muted">${j.team} · ${j.meta}</p><p>${j.d}</p><details><summary>Requirements</summary><ul>${j.r.map(x=>`<li>${x}</li>`).join("")}</ul></details><button type="button" data-i="${i}">Apply for this role</button></article>`).join("");
+  $("filters").innerHTML=["All",...new Set(JOBS.map(j=>j.team))].map(t=>`<button type="button" aria-pressed="${t==team}" data-t="${t}">${t}</button>`).join("");
+}
+JOBS.forEach(j=>$("role").add(new Option(j.t,j.t)));
+render();
+$("filters").onclick=e=>{const t=e.target.dataset.t;if(t){team=t;render()}};
+$("jobs").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;$("form").hidden=false;$("done").hidden=true;$("role").value=JOBS[i].t;render();$("apply").scrollIntoView({behavior:"smooth"});$("name").focus({preventScroll:true})};
+$("role").onchange=render;
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  const f=$("form"),file=$("resume").files[0];
+  let bad=null,msg="";
+  for(const el of f.querySelectorAll("input,select,textarea")){
+    el.removeAttribute("aria-invalid");
+    const empty=el.required&&(el.type=="checkbox"?!el.checked:!el.value.trim());
+    if(!bad&&(empty||!el.checkValidity())){bad=el;msg={role:"Choose a role.",name:"Enter your full name.",email:"Enter a valid email, like name@example.com.",phone:"Enter your phone number.",link:"Enter a full link starting with https://",resume:"Attach your resume.",consent:"Tick the consent box to continue."}[el.id]}
+  }
+  if(!bad&&$("phone").value.replace(/\D/g,"").length<10){bad=$("phone");msg="Enter a phone number with at least 10 digits."}
+  if(!bad&&!/\.(pdf|docx?)$/i.test(file.name)){bad=$("resume");msg="Attach a PDF or Word file."}
+  if(!bad&&file.size>5*1024*1024){bad=$("resume");msg="Your resume is over 5 MB. Attach a smaller file."}
+  $("error").hidden=!bad;
+  if(bad){$("error").textContent=msg;bad.setAttribute("aria-invalid","true");bad.focus();return}
+  const ref="APP-"+String(++count).padStart(3,"0");
+  $("empty")?.remove();
+  const tr=$("inbox").insertRow();
+  [ref,$("role").value,$("name").value,$("email").value,$("phone").value,file.name].forEach(v=>tr.insertCell().textContent=v);
+  $("doneText").textContent=`Reference ${ref} for ${$("role").value}. This is a demo, so nothing was sent. It appears in the hiring team view below.`;
+  f.reset();f.hidden=true;$("done").hidden=false;$("doneTitle").focus();render();
+};
+$("again").onclick=()=>{$("done").hidden=true;$("form").hidden=false;$("role").focus()};
+</script>
+
+</body></html>
